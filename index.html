@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Animaciones 2D y 3D</title>
+  <style>
+    body{
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+    .card{
+      background: #222;
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas{
+      width: 100%;
+      height: 200px;
+      display: block;
+      background: #000;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h3>Cara 2D</h3>
+    <canvas id="cara"></canvas>
+  </div>
+  <div class="card">
+    <h3>Cubo 3D</h3>
+    <canvas id="cubo"></canvas>
+  </div>
+  <div class="card">
+    <h3>Pelota</h3>
+    <canvas id="pelota"></canvas>
+  </div>
+  <div class="card">
+    <h3>Gusano</h3>
+    <canvas id="gusano"></canvas>
+  </div>
+  <div class="card">
+    <h3>Toroide 3D</h3>
+    <canvas id="toroide"></canvas>
+  </div>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <script>
+    // ============= 1. CARA PARPADEANDO (2D) =============
+    const cara = document.getElementById("cara");
+    const ctx1 = cara.getContext("2d");
+    cara.width = cara.clientWidth;
+    cara.height = cara.clientHeight;
+
+    let blink = 0;
+    function drawCara(){
+      ctx1.clearRect(0,0,cara.width,cara.height);
+      ctx1.fillStyle = "#FFD966";
+      ctx1.beginPath();
+      ctx1.arc(cara.width/2, cara.height/2, 60, 0, Math.PI*2);
+      ctx1.fill();
+
+      // ojos
+      ctx1.fillStyle = "#000";
+      ctx1.beginPath();
+      ctx1.ellipse(cara.width/2 - 25, cara.height/2 - 10, 10, blink < 10 ? 10 : 2, 0, 0, Math.PI*2);
+      ctx1.fill();
+      ctx1.beginPath();
+      ctx1.ellipse(cara.width/2 + 25, cara.height/2 - 10, 10, blink < 10 ? 10 : 2, 0, 0, Math.PI*2);
+      ctx1.fill();
+
+      // sonrisa
+      ctx1.strokeStyle = "#000";
+      ctx1.lineWidth = 4;
+      ctx1.beginPath();
+      ctx1.arc(cara.width/2, cara.height/2+10, 30, 0, Math.PI);
+      ctx1.stroke();
+
+      blink = (blink+1)%40;
+      requestAnimationFrame(drawCara);
+    }
+    drawCara();
+
+    // ============= 2. CUBO 3D (Three.js) =============
+    const cuboCanvas = document.getElementById("cubo");
+    const renderer1 = new THREE.WebGLRenderer({canvas:cuboCanvas, alpha:true});
+    renderer1.setSize(cuboCanvas.clientWidth, cuboCanvas.clientHeight);
+    const scene1 = new THREE.Scene();
+    const camera1 = new THREE.PerspectiveCamera(45, cuboCanvas.clientWidth/cuboCanvas.clientHeight, 0.1, 1000);
+    camera1.position.z = 3;
+    const cubeGeo = new THREE.BoxGeometry();
+    const cubeMat = new THREE.MeshNormalMaterial();
+    const cube = new THREE.Mesh(cubeGeo, cubeMat);
+    scene1.add(cube);
+
+    function animateCubo(){
+      cube.rotation.x += 0.01;
+      cube.rotation.y += 0.02;
+      renderer1.render(scene1,camera1);
+      requestAnimationFrame(animateCubo);
+    }
+    animateCubo();
+
+    // ============= 3. PELOTA REBOTANDO (2D) =============
+    const pelota = document.getElementById("pelota");
+    const ctx2 = pelota.getContext("2d");
+    pelota.width = pelota.clientWidth;
+    pelota.height = pelota.clientHeight;
+    let py=50, vy=3, g=0.2;
+
+    function drawPelota(){
+      ctx2.clearRect(0,0,pelota.width,pelota.height);
+      ctx2.fillStyle = "#0f0";
+      ctx2.beginPath();
+      ctx2.arc(pelota.width/2, py, 20, 0, Math.PI*2);
+      ctx2.fill();
+
+      py += vy;
+      vy += g;
+      if(py > pelota.height-20){
+        py = pelota.height-20;
+        vy *= -0.8;
+      }
+
+      requestAnimationFrame(drawPelota);
+    }
+    drawPelota();
+
+    // ============= 4. GUSANO (2D) =============
+    const gusano = document.getElementById("gusano");
+    const ctx3 = gusano.getContext("2d");
+    gusano.width = gusano.clientWidth;
+    gusano.height = gusano.clientHeight;
+
+    let t=0;
+    function drawGusano(){
+      ctx3.clearRect(0,0,gusano.width,gusano.height);
+      for(let i=0;i<10;i++){
+        let x = 50 + i*20;
+        let y = gusano.height/2 + Math.sin(t/10 + i*0.5)*20;
+        ctx3.fillStyle = i==9?"red":"#0ff";
+        ctx3.beginPath();
+        ctx3.arc(x,y,10,0,Math.PI*2);
+        ctx3.fill();
+      }
+      t++;
+      requestAnimationFrame(drawGusano);
+    }
+    drawGusano();
+
+    // ============= 5. TOROIDE 3D (Three.js) =============
+    const toroCanvas = document.getElementById("toroide");
+    const renderer2 = new THREE.WebGLRenderer({canvas:toroCanvas, alpha:true});
+    renderer2.setSize(toroCanvas.clientWidth, toroCanvas.clientHeight);
+    const scene2 = new THREE.Scene();
+    const camera2 = new THREE.PerspectiveCamera(45, toroCanvas.clientWidth/toroCanvas.clientHeight, 0.1, 1000);
+    camera2.position.z = 5;
+    const torusGeo = new THREE.TorusGeometry(1,0.4,16,100);
+    const torusMat = new THREE.MeshNormalMaterial();
+    const torus = new THREE.Mesh(torusGeo, torusMat);
+    scene2.add(torus);
+
+    function animateToro(){
+      torus.rotation.x += 0.02;
+      torus.rotation.y += 0.01;
+      renderer2.render(scene2,camera2);
+      requestAnimationFrame(animateToro);
+    }
+    animateToro();
+
+  </script>
+</body>
+</html>
